@@ -1,9 +1,18 @@
 import { useContext } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CartContext } from '../contexts/CartContext';
+import { AuthContext } from '../contexts/AuthContext';
 
 const Carrito = () => {
-  const { carrito, actualizarCantidad, eliminarDelCarrito, totalCarrito } = useContext(CartContext);
+  const { carrito, actualizarCantidad, eliminarDelCarrito, totalCarrito, puedeComprar } = useContext(CartContext);
+  const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  // RB-01: la autenticación es obligatoria al comenzar el pago; luego se vuelve al carrito (RF-26).
+  const irAPagar = () => {
+    if (!user) navigate('/auth', { state: { from: '/carrito' } });
+    else navigate('/checkout');
+  };
 
   // Si el carrito está vacío, mostramos un mensaje (RF-24 exige mostrar carrito vacío)
   if (carrito.length === 0) {
@@ -58,6 +67,7 @@ const Carrito = () => {
                     <button 
                       className="btn btn-outline-secondary" 
                       onClick={() => actualizarCantidad(item.id, item.cantidad + 1)}
+                      disabled={item.cantidad >= item.disponible}
                     >+</button>
                   </div>
                 </td>
@@ -89,9 +99,10 @@ const Carrito = () => {
               <h3 className="mb-0 text-success">CLP ${totalCarrito.toLocaleString('es-CL')}</h3>
             </div>
             <div className="card-footer bg-white border-0 d-grid">
-              <Link to="/checkout" className="btn btn-success btn-lg">
-                Proceder al Pago
-              </Link>
+              <button className="btn btn-success btn-lg" onClick={irAPagar} disabled={!puedeComprar}>
+                {user ? 'Proceder al Pago' : 'Iniciar sesión para pagar'}
+              </button>
+              {!puedeComprar && <small className="text-muted mt-2">Las cuentas administradoras no pueden comprar.</small>}
             </div>
           </div>
         </div>

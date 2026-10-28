@@ -1,6 +1,10 @@
+import { useContext } from 'react';
 import { Link } from 'react-router-dom';
+import { ContentContext } from '../contexts/ContentContext';
 
 const Footer = () => {
+  const { contenido } = useContext(ContentContext);
+  const c = contenido?.contacto;
   return (
     <footer className="bg-dark text-light py-3 mt-auto">
       <div className="container">
@@ -38,9 +42,9 @@ const Footer = () => {
           <div className="col-lg-4 col-md-12">
             <h6 className="text-white fw-bold mb-2">Contacto</h6>
             <ul className="list-unstyled text-white-50 small mb-0">
-              <li className="mb-1">Sede Providencia, Santiago</li>
-              <li className="mb-1">soporte@uatech.cl</li>
-              <li className="mb-0">+56 9 1234 5678</li>
+              <li className="mb-1">{c?.direccion}</li>
+              <li className="mb-1">{c?.correo}</li>
+              <li className="mb-0">{c?.telefono}</li>
             </ul>
           </div>
 

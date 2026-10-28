@@ -1,10 +1,17 @@
+import { useContext } from 'react';
+import { ContentContext } from '../contexts/ContentContext';
+
 const QuienesSomos = () => {
+  const { contenido } = useContext(ContentContext);
+  const c = contenido?.quienes;
+  if (!c) return <div className="text-center mt-5"><div className="spinner-border" role="status" /></div>;
+
   // Arreglo del equipo fundador para iterarlo fácilmente
   const equipo = [
     { nombre: 'Sebastián Pérez', rol: 'Scrum Master', iniciales: 'SP' },
     { nombre: 'Antonio Gómez', rol: 'Desarrollador Full-Stack', iniciales: 'AG' },
     { nombre: 'Bastian Ravilet', rol: 'Desarrollador Full-Stack', iniciales: 'BR' },
-    { nombre: 'Javier Castro', rol: 'Desarrollador Full-Stack', iniciales: 'JC' },
+    { nombre: 'Ricardo Castro', rol: 'Desarrollador Full-Stack', iniciales: 'JC' },
     { nombre: 'Nicolas Olguin', rol: 'Desarrollador Full-Stack', iniciales: 'NO' }
   ];
 
@@ -12,9 +19,9 @@ const QuienesSomos = () => {
     <div className="container mt-4 mb-5">
       {/* Sección Hero */}
       <div className="p-5 text-center bg-light rounded-3 shadow-sm mb-5">
-        <h1 className="display-4 fw-bold text-primary">Sobre UAtech</h1>
+        <h1 className="display-4 fw-bold text-primary">{c.titulo}</h1>
         <p className="lead text-muted mx-auto" style={{ maxWidth: '700px' }}>
-          Somos un equipo de estudiantes de Ingeniería Civil Informática apasionados por el desarrollo de software, la robótica y los sistemas integrados.
+          {c.intro}
         </p>
       </div>
 
@@ -25,7 +32,7 @@ const QuienesSomos = () => {
             <div className="card-body p-4">
               <h3 className="text-primary mb-3">Nuestra Misión</h3>
               <p className="text-secondary">
-                Facilitar el acceso a componentes tecnológicos, microcontroladores y sensores de alta calidad para estudiantes, desarrolladores y entusiastas del hardware, entregando una experiencia de compra rápida y confiable.
+                {c.mision}
               </p>
             </div>
           </div>
@@ -35,7 +42,7 @@ const QuienesSomos = () => {
             <div className="card-body p-4">
               <h3 className="text-primary mb-3">Nuestra Visión</h3>
               <p className="text-secondary">
-                Convertirnos en la plataforma de comercio electrónico líder a nivel nacional para insumos de IoT y automatización, destacando por nuestra excelencia técnica, código limpio y soporte excepcional.
+                {c.vision}
               </p>
             </div>
           </div>

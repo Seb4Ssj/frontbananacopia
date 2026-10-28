@@ -1,47 +1,62 @@
-import { createContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { AuthContext } from './AuthContext';
 
 export const CartContext = createContext();
+const CART_KEY = 'uatech-cart';
+
+const leerCarrito = () => {
+  try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; }
+};
 
 export const CartProvider = ({ children }) => {
-  const [carrito, setCarrito] = useState([]);
+  const { user } = useContext(AuthContext);
+  const [carrito, setCarrito] = useState(leerCarrito);
 
-  // Agregar producto (actualiza cantidad si ya existe)
+  // El carrito anónimo persiste en el navegador y sobrevive al login/registro (RF-26).
+  useEffect(() => {
+    localStorage.setItem(CART_KEY, JSON.stringify(carrito));
+  }, [carrito]);
+
+  // Los administradores no compran (RF-10).
+  const puedeComprar = !user || user.rol === 'CLIENTE';
+
   const agregarAlCarrito = (producto, cantidad = 1) => {
-    setCarrito((prevCarrito) => {
-      const itemExistente = prevCarrito.find((item) => item.id === producto.id);
-      
-      if (itemExistente) {
-        return prevCarrito.map((item) =>
-          item.id === producto.id
-            ? { ...item, cantidad: item.cantidad + cantidad }
-            : item
+    if (!puedeComprar) return { ok: false, mensaje: 'Las cuentas administradoras no pueden comprar.' };
+    if (!Number.isInteger(cantidad) || cantidad < 1) return { ok: false, mensaje: 'Cantidad inválida.' };
+    if (producto.disponible <= 0) return { ok: false, mensaje: 'Producto agotado.' };
+    setCarrito((prev) => {
+      const existente = prev.find((i) => i.id === producto.id);
+      if (existente) {
+        return prev.map((i) =>
+          i.id === producto.id
+            ? { ...i, disponible: producto.disponible, cantidad: Math.min(producto.disponible, i.cantidad + cantidad) }
+            : i
         );
       }
-      return [...prevCarrito, { ...producto, cantidad }];
+      return [...prev, {
+        id: producto.id, nombre: producto.nombre, precio: producto.precio, moneda: producto.moneda,
+        imagen: producto.imagen ?? producto.imagenes?.[0], disponible: producto.disponible,
+        cantidad: Math.min(producto.disponible, cantidad),
+      }];
     });
+    return { ok: true };
   };
 
-  // Modificar cantidad de una línea
   const actualizarCantidad = (id, nuevaCantidad) => {
-    if (nuevaCantidad < 1) return; // No permite cantidades cero o negativas
-    setCarrito((prevCarrito) =>
-      prevCarrito.map((item) =>
-        item.id === id ? { ...item, cantidad: nuevaCantidad } : item
-      )
+    if (!Number.isInteger(nuevaCantidad) || nuevaCantidad < 1) return;
+    setCarrito((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, cantidad: Math.min(i.disponible, nuevaCantidad) } : i))
     );
   };
 
-  // Eliminar línea del carrito
-  const eliminarDelCarrito = (id) => {
-    setCarrito((prevCarrito) => prevCarrito.filter((item) => item.id !== id));
-  };
+  const eliminarDelCarrito = (id) => setCarrito((prev) => prev.filter((i) => i.id !== id));
 
-  // Calcular el total
-  const totalCarrito = carrito.reduce((total, item) => total + (item.precio * item.cantidad), 0);
+  const totalCarrito = carrito.reduce((t, i) => t + i.precio * i.cantidad, 0);
+  const totalUnidades = carrito.reduce((t, i) => t + i.cantidad, 0);
 
   return (
     <CartContext.Provider
-      value={{ carrito, agregarAlCarrito, actualizarCantidad, eliminarDelCarrito, totalCarrito }}
+      value={{ carrito, agregarAlCarrito, actualizarCantidad, eliminarDelCarrito, totalCarrito, totalUnidades, puedeComprar }}
     >
       {children}
     </CartContext.Provider>

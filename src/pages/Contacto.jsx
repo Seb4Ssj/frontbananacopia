@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { ContentContext } from '../contexts/ContentContext';
 
 const Contacto = () => {
+  const { contenido } = useContext(ContentContext);
+  const c = contenido?.contacto;
   const [mensaje, setMensaje] = useState({
     nombre: '',
     correo: '',
@@ -20,7 +23,13 @@ const Contacto = () => {
 
   return (
     <div className="container mt-4 mb-5">
-      <h1 className="text-center fw-bold mb-5">Contáctanos</h1>
+      <h1 className="text-center fw-bold mb-3">Contáctanos</h1>
+      {c && (
+        <div className="text-center text-muted mb-5">
+          <p>{c.intro}</p>
+          <p className="mb-0">{c.direccion} · {c.correo} · {c.telefono}</p>
+        </div>
+      )}
 
       <div className="row justify-content-center">
         <div className="col-md-8 col-lg-7">
