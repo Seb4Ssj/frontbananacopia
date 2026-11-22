@@ -1,0 +1,41 @@
+/* Tema 1: Claro (Por defecto) */
+:root[data-theme="claro"] {
+  --bg-color: #ffffff;
+  --text-color: #212529;
+  --nav-bg: #212529; /* Navbar oscuro por defecto de Bootstrap */
+}
+
+/* Tema 2: Oscuro */
+:root[data-theme="oscuro"] {
+  --bg-color: #121212;
+  --text-color: #f8f9fa;
+  --nav-bg: #000000;
+}
+
+/* Tema 3: Azul */
+:root[data-theme="azul"] {
+  --bg-color: #e3f2fd;
+  --text-color: #084298;
+  --nav-bg: #0a58ca;
+}
+
+/* Tema 4: Verde */
+:root[data-theme="verde"] {
+  --bg-color: #d1e7dd;
+  --text-color: #0f5132;
+  --nav-bg: #146c43;
+}
+
+/* Aplicación global de las variables */
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
+}
+
+/* Forzar que el navbar use nuestra variable de color */
+.navbar {
+  background-color: var(--nav-bg) !important;
+  transition: background-color 0.3s ease;
+}
