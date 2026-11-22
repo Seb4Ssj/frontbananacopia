@@ -33,6 +33,7 @@ function App() {
             <Route path="/producto/:id" element={<DetalleProducto />} />
             <Route path="/carrito" element={<Carrito />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/activar-cuenta" element={<Activar />} />
             <Route path="/activar/:token" element={<Activar />} />
             <Route path="/contacto" element={<Contacto />} />
             <Route path="/quienes-somos" element={<QuienesSomos />} />

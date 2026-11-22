@@ -42,8 +42,8 @@ const AdminResumen = () => {
         </div>
       )}
       <div className="alert alert-secondary small">
-        Modo simulación: los datos viven en el navegador (localStorage) hasta que se conecte el backend.
-        <button className="btn btn-sm btn-outline-danger ms-3" onClick={reiniciar}>Restablecer datos de prueba</button>
+        Usuarios conectado al backend real (ms-gestion). Productos y Contenidos aún usan datos simulados en localStorage.
+        <button className="btn btn-sm btn-outline-danger ms-3" onClick={reiniciar}>Restablecer datos simulados</button>
       </div>
     </div>
   );
