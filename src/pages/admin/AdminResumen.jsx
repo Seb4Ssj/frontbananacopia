@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import { usersService } from '../../services/usersService';
 import { productosService } from '../../services/productosService';
-import { resetDb } from '../../services/mockDb';
 
 const AdminResumen = () => {
   const { user } = useContext(AuthContext);
@@ -13,13 +12,6 @@ const AdminResumen = () => {
       .then(([u, p]) => setDatos({ u, p }))
       .catch(() => setDatos(null));
   }, []);
-
-  const reiniciar = () => {
-    if (window.confirm('Se borrarán todos los datos simulados y se cerrará la sesión. ¿Continuar?')) {
-      resetDb();
-      window.location.href = '/auth';
-    }
-  };
 
   return (
     <div>
@@ -41,9 +33,8 @@ const AdminResumen = () => {
           ))}
         </div>
       )}
-      <div className="alert alert-secondary small">
-        Usuarios y Contenidos conectados al backend real (ms-gestion). Productos aún usa datos simulados en localStorage.
-        <button className="btn btn-sm btn-outline-danger ms-3" onClick={reiniciar}>Restablecer datos simulados</button>
+      <div className="alert alert-success small mb-0">
+        Panel conectado al backend real: Usuarios y Contenidos en <code>ms-gestion</code> (Neon) y Productos en <code>ms-catalogo</code> (MongoDB Atlas).
       </div>
     </div>
   );
