@@ -42,7 +42,7 @@ const AdminResumen = () => {
         </div>
       )}
       <div className="alert alert-secondary small">
-        Usuarios conectado al backend real (ms-gestion). Productos y Contenidos aún usan datos simulados en localStorage.
+        Usuarios y Contenidos conectados al backend real (ms-gestion). Productos aún usa datos simulados en localStorage.
         <button className="btn btn-sm btn-outline-danger ms-3" onClick={reiniciar}>Restablecer datos simulados</button>
       </div>
     </div>
