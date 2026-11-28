@@ -25,6 +25,7 @@ export const CartProvider = ({ children }) => {
   const [carrito, setCarrito] = useState(leerCarrito);
   const [calculoBackend, setCalculoBackend] = useState(null);
   const [calculando, setCalculando] = useState(false);
+  const [avisoFusion, setAvisoFusion] = useState([]);
 
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(carrito));
@@ -86,11 +87,20 @@ export const CartProvider = ({ children }) => {
           setCarrito(itemsMap);
         }
         setCalculoBackend(data);
+        if (data?.hubo_ajustes && Array.isArray(data?.ajustes)) {
+          setAvisoFusion(data.ajustes);
+        } else {
+          setAvisoFusion([]);
+        }
       }
       return { ok: res.ok, data };
     } catch (err) {
       return { ok: false, error: err };
     }
+  }, []);
+
+  const limpiarAvisoFusion = useCallback(() => {
+    setAvisoFusion([]);
   }, []);
 
   useEffect(() => {
@@ -146,6 +156,8 @@ export const CartProvider = ({ children }) => {
         carrito,
         calculoBackend,
         calculando,
+        avisoFusion,
+        limpiarAvisoFusion,
         agregarAlCarrito,
         actualizarCantidad,
         eliminarDelCarrito,
