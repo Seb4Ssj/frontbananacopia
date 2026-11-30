@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AuthContext } from '../contexts/AuthContext';
 import { CartContext } from '../contexts/CartContext';
 import { ordenesService } from '../services/ordenesService';
 import { pagosService } from '../services/pagosService';
@@ -7,6 +8,7 @@ import { pagosService } from '../services/pagosService';
 const DURACION_ORDEN_SEGUNDOS = 15 * 60;
 
 const Checkout = () => {
+  const { user } = useContext(AuthContext);
   const { carrito, totalCarrito } = useContext(CartContext);
   const [ordenActiva, setOrdenActiva] = useState(null);
   const [segundosRestantes, setSegundosRestantes] = useState(DURACION_ORDEN_SEGUNDOS);
@@ -67,13 +69,13 @@ const Checkout = () => {
 
     try {
       const data = await ordenesService.iniciarCheckout({
+        usuario_id: user?.id,
         items: carrito.map((item) => ({
-          id: item.id,
-          producto_id: item.producto_id ?? item.id,
-          cantidad: item.cantidad,
-          ...(item.precio != null ? { precio: item.precio } : {}),
+          producto_id: String(item.producto_id ?? item.id),
+          nombre_producto: item.nombre,
+          precio_unitario: Number(item.precio ?? 0),
+          cantidad: Number(item.cantidad),
         })),
-        datosEnvio,
       });
 
       const ordenId = data?.ordenId ?? data?.orden_id ?? data?.id ?? null;
