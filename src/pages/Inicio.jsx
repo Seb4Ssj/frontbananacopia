@@ -24,21 +24,24 @@ const Inicio = () => {
   return (
     <div>
       {c.promoTexto && (
-        <div className="bg-warning-subtle text-center py-2 small fw-semibold">{c.promoTexto}</div>
+        <div className="promo-bar text-center py-2 small fw-semibold">{c.promoTexto}</div>
       )}
 
       <section
         className="text-white d-flex align-items-center"
         style={{
           minHeight: '340px',
-          backgroundImage: `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(${c.bannerImagen})`,
-          backgroundSize: 'cover', backgroundPosition: 'center',
+          backgroundImage: `linear-gradient(90deg, rgba(10, 22, 40, 0.92) 0%, rgba(10, 22, 40, 0.65) 50%, rgba(10, 22, 40, 0.05) 100%), url(${c.bannerImagen})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'right center',
         }}
       >
         <div className="container py-5">
-          <h1 className="display-5 fw-bold">{c.heroTitulo}</h1>
-          <p className="lead col-lg-7 px-0">{c.heroTexto}</p>
-          <EnlaceCta to={c.ctaEnlace}>{c.ctaTexto}</EnlaceCta>
+          <div style={{ maxWidth: '540px' }}>
+            <h1 className="display-5 fw-bold">{c.heroTitulo}</h1>
+            <p className="lead">{c.heroTexto}</p>
+            <EnlaceCta to={c.ctaEnlace}>{c.ctaTexto}</EnlaceCta>
+          </div>
         </div>
       </section>
 

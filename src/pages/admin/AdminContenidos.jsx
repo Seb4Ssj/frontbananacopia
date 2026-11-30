@@ -1,16 +1,9 @@
 import { useContext, useState } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import { ContentContext } from '../../contexts/ContentContext';
-import { ThemeContext } from '../../contexts/ThemeContext';
+import { ThemeContext, TEMAS_DISPONIBLES } from '../../contexts/ThemeContext';
 import { contenidoService } from '../../services/contenidoService';
 import FormField from '../../components/FormField';
-
-const TEMAS = [
-  ['claro', 'Tema Claro'],
-  ['oscuro', 'Tema Oscuro'],
-  ['azul', 'Tema Azul'],
-  ['verde', 'Tema Verde'],
-];
 
 // Campos editables por sección. Las validaciones reales están en contenidoService.
 const SECCIONES = {
@@ -20,6 +13,7 @@ const SECCIONES = {
       { name: 'heroTitulo', label: 'Título principal' },
       { name: 'heroTexto', label: 'Texto de apoyo', as: 'textarea', rows: 3 },
       { name: 'bannerImagen', label: 'Imagen del banner (URL)' },
+      { name: 'logo_url', label: 'Logo del sitio (URL, opcional)', help: 'Déjalo vacío para mostrar solo el texto de la marca.' },
       { name: 'ctaTexto', label: 'Texto del botón' },
       { name: 'ctaEnlace', label: 'Enlace del botón', help: 'Ej: /catalogo o https://...' },
       { name: 'promoTexto', label: 'Franja promocional (opcional)' },
@@ -122,8 +116,8 @@ const AdminContenidos = () => {
               disabled={guardandoTema}
               onChange={onCambiarTema}
             >
-              {TEMAS.map(([valor, etiqueta]) => (
-                <option key={valor} value={valor}>{etiqueta}</option>
+              {TEMAS_DISPONIBLES.map((t) => (
+                <option key={t.id} value={t.id}>{t.nombre}</option>
               ))}
             </select>
           </div>
