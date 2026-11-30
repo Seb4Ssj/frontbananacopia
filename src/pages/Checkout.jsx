@@ -1,12 +1,20 @@
-import { useContext, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CartContext } from '../contexts/CartContext';
+import { ordenesService } from '../services/ordenesService';
 import { pagosService } from '../services/pagosService';
+
+const DURACION_ORDEN_SEGUNDOS = 15 * 60;
 
 const Checkout = () => {
   const { carrito, totalCarrito } = useContext(CartContext);
-  const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState('');
+  const [ordenActiva, setOrdenActiva] = useState(null);
+  const [segundosRestantes, setSegundosRestantes] = useState(DURACION_ORDEN_SEGUNDOS);
+  const [creandoOrden, setCreandoOrden] = useState(false);
+  const [cancelandoOrden, setCancelandoOrden] = useState(false);
+  const [errorOrden, setErrorOrden] = useState('');
+  const [mensajeOrden, setMensajeOrden] = useState('');
+  const cierreEnCurso = useRef(false);
 
   // Estado local con ciudad y comuna separados
   const [datosEnvio, setDatosEnvio] = useState({
@@ -25,24 +33,104 @@ const Checkout = () => {
     setDatosEnvio({ ...datosEnvio, [e.target.name]: e.target.value });
   };
 
-  // HU-13: inicia la transacción en ms-comercio y redirige a Webpay (sandbox).
+  const cerrarOrdenActiva = useCallback(async (ordenId, mensaje) => {
+    if (cierreEnCurso.current) return;
+    cierreEnCurso.current = true;
+    setCancelandoOrden(true);
+    setErrorOrden('');
+    setMensajeOrden('');
+
+    try {
+      await ordenesService.cerrarOrden(ordenId, 'CANCELADA');
+      setOrdenActiva(null);
+      setMensajeOrden(mensaje);
+    } catch (error) {
+      setErrorOrden(error?.message || 'No se pudo cerrar la orden. Inténtalo nuevamente.');
+    } finally {
+      setCancelandoOrden(false);
+      cierreEnCurso.current = false;
+    }
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    if (creandoOrden || ordenActiva) return;
+
     if (datosEnvio.metodoPago !== 'tarjeta') {
-      setError('Por ahora solo está disponible el pago con tarjeta (Webpay).');
+      setErrorOrden('Por ahora solo está disponible el pago con tarjeta (Webpay).');
       return;
     }
-    setEnviando(true);
+
+    setCreandoOrden(true);
+    setErrorOrden('');
+    setMensajeOrden('');
+
     try {
-      const { url, token } = await pagosService.iniciarWebpay(
-  pagosService.ordenPrueba || 'SIM-001', datosEnvio.correo);
-      pagosService.irAWebpay(url, token); // sale de la app hacia Webpay
-    } catch (err) {
-      setError(err.message || 'No pudimos iniciar el pago. Intenta nuevamente.');
-      setEnviando(false);
+      const data = await ordenesService.iniciarCheckout({
+        items: carrito.map((item) => ({
+          id: item.id,
+          producto_id: item.producto_id ?? item.id,
+          cantidad: item.cantidad,
+          ...(item.precio != null ? { precio: item.precio } : {}),
+        })),
+        datosEnvio,
+      });
+
+      const ordenId = data?.ordenId ?? data?.orden_id ?? data?.id ?? null;
+      if (ordenId === null) {
+        throw new Error('El servidor no devolvió el identificador de la orden.');
+      }
+
+      const expiracion = data?.expiresAt ?? data?.expira_en ?? data?.expires_at ?? null;
+      const expiracionMs = expiracion ? new Date(expiracion).getTime() : Number.NaN;
+      const expiraEn = Number.isFinite(expiracionMs)
+        ? expiracionMs
+        : Date.now() + DURACION_ORDEN_SEGUNDOS * 1000;
+
+      cierreEnCurso.current = false;
+      setOrdenActiva({ ordenId, expiraEn });
+      setSegundosRestantes(Math.max(0, Math.ceil((expiraEn - Date.now()) / 1000)));
+
+      // HU-13: inicia la transacción en ms-comercio con la orden recién creada y redirige a Webpay.
+      const { url, token } = await pagosService.iniciarWebpay(String(ordenId), datosEnvio.correo);
+      pagosService.irAWebpay(url, token);
+    } catch (error) {
+      setErrorOrden(error?.message || 'No se pudo iniciar el checkout. Inténtalo nuevamente.');
+    } finally {
+      setCreandoOrden(false);
     }
   };
+
+  useEffect(() => {
+    if (!ordenActiva) return undefined;
+
+    let intervalo;
+    const actualizarTemporizador = () => {
+      const restantes = Math.max(0, Math.ceil((ordenActiva.expiraEn - Date.now()) / 1000));
+      setSegundosRestantes(restantes);
+
+      if (restantes === 0) {
+        if (intervalo) window.clearInterval(intervalo);
+        void cerrarOrdenActiva(
+          ordenActiva.ordenId,
+          'El tiempo de la orden venció. La orden fue cancelada y se liberó la reserva.'
+        );
+        return true;
+      }
+      return false;
+    };
+
+    if (!actualizarTemporizador()) {
+      intervalo = window.setInterval(actualizarTemporizador, 1000);
+    }
+
+    return () => {
+      if (intervalo) window.clearInterval(intervalo);
+    };
+  }, [ordenActiva, cerrarOrdenActiva]);
+
+  const minutosFormateados = String(Math.floor(segundosRestantes / 60)).padStart(2, '0');
+  const segundosFormateados = String(segundosRestantes % 60).padStart(2, '0');
 
   if (carrito.length === 0) {
     return (
@@ -149,10 +237,34 @@ const Checkout = () => {
                 </select>
               </div>
 
-              {error && <div className="alert alert-danger" role="alert">{error}</div>}
+              {mensajeOrden && <div className="alert alert-success mt-3" role="status">{mensajeOrden}</div>}
+              {errorOrden && <div className="alert alert-danger mt-3" role="alert">{errorOrden}</div>}
 
-              <button type="submit" className="btn btn-success w-100 btn-lg mt-2" disabled={enviando}>
-                {enviando ? 'Redirigiendo a Webpay...' : 'Confirmar y Pagar'}
+              {ordenActiva && (
+                <div className="alert alert-warning mt-3" role="status">
+                  <p className="mb-2">
+                    Orden #{ordenActiva.ordenId} activa. Tiempo restante: {minutosFormateados}:{segundosFormateados}
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger"
+                    onClick={() => cerrarOrdenActiva(
+                      ordenActiva.ordenId,
+                      'La orden fue cancelada y se liberó la reserva.'
+                    )}
+                    disabled={cancelandoOrden}
+                  >
+                    {cancelandoOrden ? 'Cancelando orden...' : 'Cancelar orden'}
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="btn btn-success w-100 btn-lg mt-2"
+                disabled={creandoOrden || Boolean(ordenActiva)}
+              >
+                {creandoOrden ? 'Procesando...' : ordenActiva ? 'Orden activa' : 'Confirmar y Pagar'}
               </button>
             </form>
           </div>
