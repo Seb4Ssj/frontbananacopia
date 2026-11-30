@@ -5,7 +5,7 @@ import { CartContext } from '../contexts/CartContext';
 import { AuthContext } from '../contexts/AuthContext';
 
 const Navbar = () => {
-  const { theme, setTheme } = useContext(ThemeContext);
+  const { preferenciaUsuario, cambiarTemaUsuario } = useContext(ThemeContext);
   const { totalUnidades } = useContext(CartContext);
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -37,10 +37,11 @@ const Navbar = () => {
             <li className="nav-item me-lg-3 my-2 my-lg-0">
               <select
                 className="form-select form-select-sm"
-                aria-label="Tema visual"
-                value={theme}
-                onChange={(e) => setTheme(e.target.value)}
+                aria-label="Tema visual personal"
+                value={preferenciaUsuario}
+                onChange={(e) => cambiarTemaUsuario(e.target.value)}
               >
+                <option value="">Tema del sitio</option>
                 <option value="claro">Tema Claro</option>
                 <option value="oscuro">Tema Oscuro</option>
                 <option value="azul">Tema Azul</option>
