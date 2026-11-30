@@ -18,6 +18,7 @@ import AdminResumen from './pages/admin/AdminResumen';
 import AdminUsuarios from './pages/admin/AdminUsuarios';
 import AdminProductos from './pages/admin/AdminProductos';
 import AdminContenidos from './pages/admin/AdminContenidos';
+import AdminContacto from './pages/admin/AdminContacto';
 
 function App() {
   return (
@@ -48,6 +49,7 @@ function App() {
               <Route path="usuarios" element={<AdminUsuarios />} />
               <Route path="productos" element={<AdminProductos />} />
               <Route path="contenidos" element={<AdminContenidos />} />
+              <Route path="contacto" element={<AdminContacto />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

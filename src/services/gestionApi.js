@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-const BASE_URL = import.meta.env.VITE_GESTION_API_URL || 'http://127.0.0.1:8000/api/v1';
+const BASE_URL =
+  import.meta.env.VITE_GESTION_API_URL ||
+  import.meta.env.VITE_API_GESTION_URL ||
+  'http://127.0.0.1:8000/api/v1';
 const ACCESS_KEY = 'bananascript_access';
 const REFRESH_KEY = 'bananascript_refresh';
 const USER_KEY = 'bananascript_user';
@@ -64,7 +67,7 @@ gestionApi.interceptors.response.use(
 
     if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
       for (const [k, v] of Object.entries(raw)) {
-        if (['status', 'error_code', 'message', 'timestamp', 'error', 'mensaje', 'detail'].includes(k)) continue;
+        if (!Array.isArray(v) && ['status', 'error_code', 'message', 'timestamp', 'error', 'mensaje', 'detail'].includes(k)) continue;
         const msg = Array.isArray(v) ? v[0] : typeof v === 'string' ? v : null;
         if (msg) fields[k === 'email' ? 'correo' : k] = msg;
       }
