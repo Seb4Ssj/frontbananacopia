@@ -51,12 +51,18 @@ export const CartProvider = ({ children }) => {
 
   const eliminarDelCarrito = (id) => setCarrito((prev) => prev.filter((i) => i.id !== id));
 
+  // Se usa al confirmarse el pago (vista /pago/resultado).
+  const vaciarCarrito = () => setCarrito([]);
+
   const totalCarrito = carrito.reduce((t, i) => t + i.precio * i.cantidad, 0);
   const totalUnidades = carrito.reduce((t, i) => t + i.cantidad, 0);
 
   return (
     <CartContext.Provider
-      value={{ carrito, agregarAlCarrito, actualizarCantidad, eliminarDelCarrito, totalCarrito, totalUnidades, puedeComprar }}
+      value={{
+        carrito, agregarAlCarrito, actualizarCantidad, eliminarDelCarrito, vaciarCarrito,
+        totalCarrito, totalUnidades, puedeComprar,
+      }}
     >
       {children}
     </CartContext.Provider>
