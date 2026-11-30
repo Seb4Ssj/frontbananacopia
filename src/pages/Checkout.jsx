@@ -1,10 +1,12 @@
 import { useContext, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { CartContext } from '../contexts/CartContext';
+import { pagosService } from '../services/pagosService';
 
 const Checkout = () => {
   const { carrito, totalCarrito } = useContext(CartContext);
-  const navigate = useNavigate();
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState('');
 
   // Estado local con ciudad y comuna separados
   const [datosEnvio, setDatosEnvio] = useState({
@@ -23,10 +25,23 @@ const Checkout = () => {
     setDatosEnvio({ ...datosEnvio, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  // HU-13: inicia la transacción en ms-comercio y redirige a Webpay (sandbox).
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Redirigimos a la página de resumen en lugar de mostrar un alert
-    navigate('/resumen'); 
+    setError('');
+    if (datosEnvio.metodoPago !== 'tarjeta') {
+      setError('Por ahora solo está disponible el pago con tarjeta (Webpay).');
+      return;
+    }
+    setEnviando(true);
+    try {
+      const { url, token } = await pagosService.iniciarWebpay(
+  pagosService.ordenPrueba || 'SIM-001', datosEnvio.correo);
+      pagosService.irAWebpay(url, token); // sale de la app hacia Webpay
+    } catch (err) {
+      setError(err.message || 'No pudimos iniciar el pago. Intenta nuevamente.');
+      setEnviando(false);
+    }
   };
 
   if (carrito.length === 0) {
@@ -61,7 +76,7 @@ const Checkout = () => {
   return (
     <div className="row mt-4">
       <h2 className="mb-4">Finalizar Compra</h2>
-      
+
       <div className="col-md-8 mb-4">
         <div className="card shadow-sm border-0">
           <div className="card-header bg-white pt-3 pb-2 border-bottom">
@@ -69,7 +84,7 @@ const Checkout = () => {
           </div>
           <div className="card-body p-4">
             <form onSubmit={handleSubmit}>
-              
+
               <div className="row mb-3">
                 <div className="col-md-6">
                   <label className="form-label">Nombre</label>
@@ -134,8 +149,10 @@ const Checkout = () => {
                 </select>
               </div>
 
-              <button type="submit" className="btn btn-success w-100 btn-lg mt-2">
-                Confirmar y Pagar
+              {error && <div className="alert alert-danger" role="alert">{error}</div>}
+
+              <button type="submit" className="btn btn-success w-100 btn-lg mt-2" disabled={enviando}>
+                {enviando ? 'Redirigiendo a Webpay...' : 'Confirmar y Pagar'}
               </button>
             </form>
           </div>

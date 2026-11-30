@@ -148,6 +148,10 @@ export const CartProvider = ({ children }) => {
 
   const totalLocal = carrito.reduce((t, i) => t + i.precio * i.cantidad, 0);
   const totalCarrito = typeof calculoBackend?.total_clp === 'number' ? calculoBackend.total_clp : totalLocal;
+
+  // Se usa al confirmarse el pago (vista /pago/resultado).
+  const vaciarCarrito = () => setCarrito([]);
+
   const totalUnidades = carrito.reduce((t, i) => t + i.cantidad, 0);
 
   return (
@@ -161,6 +165,7 @@ export const CartProvider = ({ children }) => {
         agregarAlCarrito,
         actualizarCantidad,
         eliminarDelCarrito,
+        vaciarCarrito,
         calcularCarrito,
         fusionarCarrito,
         totalCarrito,
