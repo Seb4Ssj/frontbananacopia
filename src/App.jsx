@@ -12,6 +12,7 @@ import Activar from './pages/Activar';
 import Contacto from './pages/Contacto';
 import QuienesSomos from './pages/QuienesSomos';
 import Resumen from './pages/Resumen';
+import PagoResultado from './pages/PagoResultado';
 import NotFound from './pages/NotFound';
 import AdminLayout from './pages/admin/AdminLayout';
 import AdminResumen from './pages/admin/AdminResumen';
@@ -39,6 +40,7 @@ function App() {
 
             {/* Solo clientes (pago y confirmación) */}
             <Route path="/checkout" element={<RequireAuth roles={['CLIENTE']}><Checkout /></RequireAuth>} />
+            <Route path="/pago/resultado" element={<RequireAuth roles={['CLIENTE']}><PagoResultado /></RequireAuth>} />
             <Route path="/resumen" element={<RequireAuth roles={['CLIENTE']}><Resumen /></RequireAuth>} />
 
             {/* Solo administradores */}
