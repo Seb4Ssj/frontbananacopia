@@ -1,7 +1,8 @@
 import { ApiError } from './mockDb';
+import { getAccessToken } from './gestionApi';
 
 // ---------------------------------------------------------------------------
-// Pagos reales (ms-comercio). El resto de /services sigue simulado.
+// Pagos reales (ms-comercio).
 // ---------------------------------------------------------------------------
 const API = import.meta.env.VITE_API_COMERCIO_URL || 'http://localhost:8001/api/v1';
 
@@ -9,10 +10,10 @@ const API = import.meta.env.VITE_API_COMERCIO_URL || 'http://localhost:8001/api/
 // Cuando haya checkout con orden real, este valor viene de la respuesta que crea la orden.
 const ORDEN_PRUEBA = import.meta.env.VITE_ORDEN_PRUEBA || 'SIM-001';
 
-// TEMPORAL: ms-comercio exige un JWT de ms-gestion. El login del front aún es simulado
-// (mockDb), así que el token se guarda a mano en desarrollo. Ver instrucciones de prueba.
+// ms-comercio exige un JWT de ms-gestion. Se usa el token del login real (gestionApi);
+// si no hay sesión real, se usa el token guardado a mano en 'uatech-jwt' (solo desarrollo).
 const JWT_KEY = 'uatech-jwt';
-export const getJwt = () => localStorage.getItem(JWT_KEY);
+export const getJwt = () => getAccessToken() || localStorage.getItem(JWT_KEY);
 export const setJwt = (t) => localStorage.setItem(JWT_KEY, t);
 
 async function pedir(ruta, opciones = {}) {
