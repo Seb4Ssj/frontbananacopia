@@ -14,9 +14,9 @@ const Auth = () => {
   const [formData, setFormData] = useState(VACIO);
   const [errores, setErrores] = useState({});
   const [mensaje, setMensaje] = useState('');
+  const [registroOk, setRegistroOk] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  // RF-08: admin -> administración; cliente -> destino autorizado (carrito si venía de pagar).
   if (user) {
     if (user.rol === 'ADMIN') return <Navigate to="/admin" replace />;
     const destino = from && !from.startsWith('/admin') ? from : '/';
@@ -28,16 +28,27 @@ const Auth = () => {
     if (errores[e.target.name]) setErrores({ ...errores, [e.target.name]: undefined });
   };
 
-  const cambiarModo = (login) => {
-    setEsLogin(login); setErrores({}); setMensaje('');
+  const cambiarModo = (loginMode) => {
+    setEsLogin(loginMode);
+    setErrores({});
+    setMensaje('');
+    setRegistroOk('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setEnviando(true); setErrores({}); setMensaje('');
+    setEnviando(true);
+    setErrores({});
+    setMensaje('');
+    setRegistroOk('');
     try {
-      if (esLogin) await login(formData.correo, formData.contrasena);
-      else await registrar(formData); // el rol nunca se envía: el registro solo crea clientes (RF-07)
+      if (esLogin) {
+        await login(formData.correo, formData.contrasena);
+      } else {
+        const res = await registrar(formData);
+        setFormData(VACIO);
+        setRegistroOk(res?.mensaje || 'Cuenta creada. Revisa tu correo para activarla dentro de las próximas 24 horas.');
+      }
     } catch (err) {
       setErrores(err.fields || {});
       setMensaje(err.message || 'Ocurrió un error inesperado.');
@@ -62,11 +73,12 @@ const Auth = () => {
           </div>
 
           <div className="card-body p-4">
-            <h3 className="text-center mb-4">{esLogin ? 'Bienvenido de nuevo' : 'Únete a UAtech'}</h3>
+            <h3 className="text-center mb-4">{esLogin ? 'Bienvenido de nuevo' : 'Únete a BananaScript'}</h3>
 
             {from === '/carrito' && (
               <div className="alert alert-info" role="status">Inicia sesión o crea una cuenta para continuar con tu compra. Tu carrito se conservará.</div>
             )}
+            {registroOk && <div className="alert alert-success" role="status">{registroOk}</div>}
             {mensaje && <div className="alert alert-danger" role="alert">{mensaje}</div>}
 
             <form onSubmit={handleSubmit} noValidate>
@@ -80,24 +92,35 @@ const Auth = () => {
                   </div>
                 </div>
               )}
-              <FormField label="Correo Electrónico" name="correo" type="email" autoComplete="email"
-                value={formData.correo} onChange={handleChange} error={errores.correo} />
-              <FormField label="Contraseña" name="contrasena" type="password"
-                autoComplete={esLogin ? 'current-password' : 'new-password'}
-                help={!esLogin ? 'Mínimo 8 caracteres, con letras y números.' : undefined}
-                value={formData.contrasena} onChange={handleChange} error={errores.contrasena} />
+              <FormField
+                label={esLogin ? 'Correo o usuario' : 'Correo Electrónico'}
+                name="correo"
+                type={esLogin ? 'text' : 'email'}
+                autoComplete="email"
+                value={formData.correo}
+                onChange={handleChange}
+                error={errores.correo}
+              />
+              {esLogin ? (
+                <FormField
+                  label="Contraseña"
+                  name="contrasena"
+                  type="password"
+                  autoComplete="current-password"
+                  value={formData.contrasena}
+                  onChange={handleChange}
+                  error={errores.contrasena}
+                />
+              ) : (
+                <p className="small text-muted">
+                  Te enviaremos un enlace válido por 24 horas a tu correo para activar tu cuenta y definir tu contraseña.
+                </p>
+              )}
 
               <button type="submit" className="btn btn-primary w-100 btn-lg mt-2" disabled={enviando}>
                 {enviando ? 'Procesando...' : esLogin ? 'Ingresar' : 'Registrarse'}
               </button>
             </form>
-
-            {esLogin && (
-              <p className="small text-muted mt-4 mb-0">
-                Cuentas de prueba (simulación): <code>admin@uatech.cl</code> / <code>Admin123!</code> ·{' '}
-                <code>cliente@uatech.cl</code> / <code>Cliente123!</code>
-              </p>
-            )}
           </div>
         </div>
       </div>

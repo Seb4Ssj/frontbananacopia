@@ -9,6 +9,7 @@ const AdminLayout = () => (
         ['/admin/usuarios', 'Usuarios'],
         ['/admin/productos', 'Productos'],
         ['/admin/contenidos', 'Contenidos'],
+        ['/admin/contacto', 'Contacto'],
       ].map(([to, label, end]) => (
         <li className="nav-item" key={to}>
           <NavLink to={to} end={end} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>{label}</NavLink>

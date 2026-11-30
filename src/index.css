@@ -1,41 +1,298 @@
-/* Tema 1: Claro (Por defecto) */
-:root[data-theme="claro"] {
-  --bg-color: #ffffff;
-  --text-color: #212529;
-  --nav-bg: #212529; /* Navbar oscuro por defecto de Bootstrap */
+/* ==========================================================================
+   TEMAS VISUALES UATECH (4 temas oficiales)
+   ========================================================================== */
+
+/* Tema 1: UAtech Clásico (Por defecto) */
+:root,
+:root[data-theme="uatech-clasico"] {
+  --bg-color: #F8FAFC;
+  --card-bg: #FFFFFF;
+  --card-border: #E2E8F0;
+  --text-color: #0F172A;
+  --text-muted: #475569;
+  --nav-bg: #111317;
+  --promo-bg: #1E293B;
+  --promo-text: #F8FAFC;
+  --accent-primary: #DC2626;
+  --accent-primary-hover: #B91C1C;
+  --accent-secondary: #1D4ED8;
+  --input-bg: #FFFFFF;
+  --input-border: #CBD5E1;
+  --table-head-bg: #F1F5F9;
+  --table-hover-bg: rgba(15, 23, 42, 0.04);
 }
 
-/* Tema 2: Oscuro */
-:root[data-theme="oscuro"] {
-  --bg-color: #121212;
-  --text-color: #f8f9fa;
-  --nav-bg: #000000;
+/* Tema 2: Circuito Nocturno */
+:root[data-theme="circuito-nocturno"] {
+  --bg-color: #0B1324;
+  --card-bg: #131F38;
+  --card-border: #1E293B;
+  --text-color: #F1F5F9;
+  --text-muted: #94A3B8;
+  --nav-bg: #070D19;
+  --promo-bg: #172554;
+  --promo-text: #93C5FD;
+  --accent-primary: #EF4444;
+  --accent-primary-hover: #DC2626;
+  --accent-secondary: #38BDF8;
+  --input-bg: #0F1A30;
+  --input-border: #334155;
+  --table-head-bg: #1A2947;
+  --table-hover-bg: rgba(241, 245, 249, 0.06);
+  color-scheme: dark;
 }
 
-/* Tema 3: Azul */
-:root[data-theme="azul"] {
-  --bg-color: #e3f2fd;
-  --text-color: #084298;
-  --nav-bg: #0a58ca;
+/* Tema 3: Carbono & Carmesí */
+:root[data-theme="carbono-carmesi"] {
+  --bg-color: #111317;
+  --card-bg: #1A1D24;
+  --card-border: #2A2E39;
+  --text-color: #F9FAFB;
+  --text-muted: #9CA3AF;
+  --nav-bg: #090A0D;
+  --promo-bg: #7F1D1D;
+  --promo-text: #FECACA;
+  --accent-primary: #E62E2D;
+  --accent-primary-hover: #C81E1E;
+  --accent-secondary: #F87171;
+  --input-bg: #14171D;
+  --input-border: #374151;
+  --table-head-bg: #222631;
+  --table-hover-bg: rgba(249, 250, 251, 0.06);
+  color-scheme: dark;
 }
 
-/* Tema 4: Verde */
-:root[data-theme="verde"] {
-  --bg-color: #d1e7dd;
-  --text-color: #0f5132;
-  --nav-bg: #146c43;
+/* Tema 4: Acero & Cian */
+:root[data-theme="acero-cian"] {
+  --bg-color: #F1F5F9;
+  --card-bg: #FFFFFF;
+  --card-border: #CBD5E1;
+  --text-color: #0F172A;
+  --text-muted: #334155;
+  --nav-bg: #0F172A;
+  --promo-bg: #0284C7;
+  --promo-text: #FFFFFF;
+  --accent-primary: #0284C7;
+  --accent-primary-hover: #0369A1;
+  --accent-secondary: #DC2626;
+  --input-bg: #FFFFFF;
+  --input-border: #CBD5E1;
+  --table-head-bg: #E2E8F0;
+  --table-hover-bg: rgba(15, 23, 42, 0.04);
 }
 
-/* Aplicación global de las variables */
+/* ==========================================================================
+   APLICACIÓN GLOBAL DE VARIABLES
+   ========================================================================== */
+
 body {
   background-color: var(--bg-color);
   color: var(--text-color);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
   min-height: 100vh;
 }
 
-/* Forzar que el navbar use nuestra variable de color */
+/* Navbar y selector de tema */
 .navbar {
   background-color: var(--nav-bg) !important;
-  transition: background-color 0.3s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.25s ease;
+}
+
+.navbar-theme-select {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  min-width: 155px;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23f8fafc' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+.navbar-theme-select:focus {
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(230, 46, 45, 0.25) !important;
+}
+
+.navbar-theme-select option {
+  background-color: #111317;
+  color: #F8FAFC;
+}
+
+/* Franja promocional superior */
+.promo-bar {
+  background-color: var(--promo-bg);
+  color: var(--promo-text);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Enlaces y textos */
+a:not(.btn):not(.nav-link):not(.navbar-brand):not(.page-link) {
+  color: var(--accent-secondary);
+}
+
+a:not(.btn):not(.nav-link):not(.navbar-brand):not(.page-link):hover {
+  opacity: 0.85;
+}
+
+.text-muted,
+.form-text {
+  color: var(--text-muted) !important;
+}
+
+/* Precios y acentos primarios */
+.text-primary {
+  color: var(--accent-primary) !important;
+}
+
+/* Tarjetas */
+.card {
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--card-border) !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.card-header,
+.card-footer {
+  background-color: var(--table-head-bg);
+  border-color: var(--card-border);
+  color: var(--text-color);
+}
+
+/* Botones primarios y secundarios */
+.btn-primary {
+  background-color: var(--accent-primary) !important;
+  border-color: var(--accent-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--accent-primary-hover) !important;
+  border-color: var(--accent-primary-hover) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-primary {
+  color: var(--accent-primary) !important;
+  border-color: var(--accent-primary) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+  background-color: var(--accent-primary) !important;
+  border-color: var(--accent-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-secondary {
+  color: var(--text-color);
+  border-color: var(--card-border);
+}
+
+.btn-outline-secondary:hover {
+  background-color: var(--table-head-bg);
+  border-color: var(--text-muted);
+  color: var(--text-color);
+}
+
+/* Inputs, selects y formularios */
+.form-control,
+.form-select:not(.navbar-theme-select) {
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  border-color: var(--input-border);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.form-control:focus,
+.form-select:not(.navbar-theme-select):focus {
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 0.2rem rgba(230, 46, 45, 0.2);
+}
+
+/* Tablas, modales, pestañas y paginación */
+.table {
+  --bs-table-bg: var(--card-bg);
+  --bs-table-color: var(--text-color);
+  --bs-table-border-color: var(--card-border);
+  --bs-table-hover-bg: var(--table-hover-bg);
+  --bs-table-hover-color: var(--text-color);
+  color: var(--text-color);
+}
+
+.table-light {
+  --bs-table-bg: var(--table-head-bg);
+  --bs-table-color: var(--text-color);
+  --bs-table-border-color: var(--card-border);
+}
+
+.modal-content {
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--card-border);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--card-border);
+}
+
+:root[data-theme="circuito-nocturno"] .btn-close,
+:root[data-theme="carbono-carmesi"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.nav-pills .nav-link {
+  color: var(--text-color);
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+.nav-tabs {
+  border-bottom-color: var(--card-border);
+}
+
+.nav-tabs .nav-link {
+  color: var(--text-muted);
+}
+
+.nav-tabs .nav-link.active {
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  border-color: var(--card-border) var(--card-border) var(--card-bg);
+}
+
+.page-link {
+  background-color: var(--card-bg);
+  color: var(--accent-secondary);
+  border-color: var(--card-border);
+}
+
+.page-item.active .page-link {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+.page-item.disabled .page-link {
+  background-color: var(--card-bg);
+  color: var(--text-muted);
+  border-color: var(--card-border);
+}
+
+/* Imágenes de productos en temas oscuros: fondo claro suave para visibilidad */
+:root[data-theme="circuito-nocturno"] .card-img-top,
+:root[data-theme="carbono-carmesi"] .card-img-top {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--card-border);
 }

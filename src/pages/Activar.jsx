@@ -1,32 +1,39 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { authService } from '../services/authService';
 import FormField from '../components/FormField';
 
-// RF-11: la cuenta creada por un administrador se activa con un enlace de un solo uso.
+// RF-11: la cuenta se activa con el enlace de un solo uso (vigencia 24 h) enviado por correo.
 const Activar = () => {
-  const { token } = useParams();
-  const [estado, setEstado] = useState('verificando'); // verificando | valido | invalido | listo
-  const [correo, setCorreo] = useState('');
-  const [contrasena, setContrasena] = useState('');
-  const [error, setError] = useState('');
-  const [mensaje, setMensaje] = useState('');
+  const { token: paramToken } = useParams();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token') || paramToken || '';
 
-  useEffect(() => {
-    authService.verificarActivacion(token)
-      .then((r) => { setCorreo(r.correo); setEstado('valido'); })
-      .catch((e) => { setMensaje(e.message); setEstado('invalido'); });
-  }, [token]);
+  const [estado, setEstado] = useState(token ? 'formulario' : 'invalido'); // formulario | invalido | listo
+  const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [errores, setErrores] = useState({});
+  const [mensaje, setMensaje] = useState(token ? '' : 'Falta el token de activación en el enlace.');
+  const [enviando, setEnviando] = useState(false);
 
   const enviar = async (e) => {
     e.preventDefault();
-    setError('');
+    setErrores({});
+    setMensaje('');
+    setEnviando(true);
     try {
-      await authService.activarCuenta(token, contrasena);
+      await authService.activarCuenta(token, password, passwordConfirm);
       setEstado('listo');
     } catch (err) {
-      if (err.status === 410) { setMensaje(err.message); setEstado('invalido'); }
-      else setError(err.fields?.contrasena || err.message);
+      if (err.status === 410) {
+        setMensaje(err.message);
+        setEstado('invalido');
+      } else {
+        setErrores(err.fields || {});
+        if (!err.fields || !Object.keys(err.fields).length) setMensaje(err.message);
+      }
+    } finally {
+      setEnviando(false);
     }
   };
 
@@ -35,7 +42,6 @@ const Activar = () => {
       <div className="col-md-6 col-lg-5">
         <div className="card shadow-sm border-0 p-4">
           <h3 className="mb-3">Activar cuenta</h3>
-          {estado === 'verificando' && <div className="spinner-border" role="status" />}
           {estado === 'invalido' && (
             <>
               <div className="alert alert-danger" role="alert">{mensaje}</div>
@@ -44,17 +50,38 @@ const Activar = () => {
           )}
           {estado === 'listo' && (
             <>
-              <div className="alert alert-success" role="status">Tu cuenta fue activada.</div>
+              <div className="alert alert-success" role="status">
+                Tu cuenta fue activada correctamente. Ya puedes iniciar sesión.
+              </div>
               <Link to="/auth" className="btn btn-primary">Iniciar sesión</Link>
             </>
           )}
-          {estado === 'valido' && (
+          {estado === 'formulario' && (
             <form onSubmit={enviar} noValidate>
-              <p className="text-muted">Define la contraseña para <strong>{correo}</strong>.</p>
-              <FormField label="Contraseña" name="contrasena" type="password" autoComplete="new-password"
-                help="Mínimo 8 caracteres, con letras y números."
-                value={contrasena} onChange={(e) => setContrasena(e.target.value)} error={error} />
-              <button className="btn btn-primary w-100">Activar cuenta</button>
+              <p className="text-muted">Define tu contraseña para activar tu cuenta.</p>
+              {mensaje && <div className="alert alert-danger" role="alert">{mensaje}</div>}
+              <FormField
+                label="Contraseña"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                help="Mínimo 8 caracteres, no común ni solo numérica."
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                error={errores.password}
+              />
+              <FormField
+                label="Confirmar contraseña"
+                name="password_confirm"
+                type="password"
+                autoComplete="new-password"
+                value={passwordConfirm}
+                onChange={(e) => setPasswordConfirm(e.target.value)}
+                error={errores.password_confirm}
+              />
+              <button className="btn btn-primary w-100" disabled={enviando}>
+                {enviando ? 'Activando...' : 'Activar cuenta'}
+              </button>
             </form>
           )}
         </div>

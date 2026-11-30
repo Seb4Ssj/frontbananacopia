@@ -19,6 +19,7 @@ import AdminResumen from './pages/admin/AdminResumen';
 import AdminUsuarios from './pages/admin/AdminUsuarios';
 import AdminProductos from './pages/admin/AdminProductos';
 import AdminContenidos from './pages/admin/AdminContenidos';
+import AdminContacto from './pages/admin/AdminContacto';
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
             <Route path="/producto/:id" element={<DetalleProducto />} />
             <Route path="/carrito" element={<Carrito />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/activar-cuenta" element={<Activar />} />
             <Route path="/activar/:token" element={<Activar />} />
             <Route path="/contacto" element={<Contacto />} />
             <Route path="/quienes-somos" element={<QuienesSomos />} />
@@ -49,6 +51,7 @@ function App() {
               <Route path="usuarios" element={<AdminUsuarios />} />
               <Route path="productos" element={<AdminProductos />} />
               <Route path="contenidos" element={<AdminContenidos />} />
+              <Route path="contacto" element={<AdminContacto />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

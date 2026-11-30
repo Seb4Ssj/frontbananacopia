@@ -1,6 +1,6 @@
 import { createContext, useCallback, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
-import { getToken } from '../services/mockDb';
+import { getAccessToken } from '../services/gestionApi';
 
 export const AuthContext = createContext();
 
@@ -8,9 +8,8 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [cargando, setCargando] = useState(true);
 
-  // Revalida la sesión contra el "backend" (rol y estado vigentes).
   const refrescar = useCallback(async () => {
-    if (!getToken()) { setUser(null); return; }
+    if (!getAccessToken()) { setUser(null); return; }
     try {
       const u = await authService.me();
       setUser((prev) => (prev && JSON.stringify(prev) === JSON.stringify(u) ? prev : u));
@@ -23,7 +22,6 @@ export const AuthProvider = ({ children }) => {
     refrescar().finally(() => setCargando(false));
   }, [refrescar]);
 
-  // Si el usuario es bloqueado o cierra sesión en otra pestaña, se detecta al volver.
   useEffect(() => {
     const handler = () => { refrescar(); };
     window.addEventListener('focus', handler);
@@ -41,9 +39,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const registrar = async (datos) => {
-    const u = await authService.registrar(datos);
-    setUser(u);
-    return u;
+    const res = await authService.registrar(datos);
+    if (!res?.pendiente) setUser(res);
+    return res;
   };
 
   const logout = async () => {

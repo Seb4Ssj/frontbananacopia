@@ -9,6 +9,8 @@
 const DB_KEY = 'uatech-mockdb-v1';
 const SESSION_KEY = 'uatech-session';
 
+import { getCachedUser } from './gestionApi';
+
 export class ApiError extends Error {
   constructor(status, message, fields = {}) {
     super(message);
@@ -121,7 +123,14 @@ export async function openDb() {
 
 // ---- Autorización en "backend" (RF-10, CC-01/CC-02) ------------------------
 // Se ejecuta en CADA operación protegida: verifica sesión, estado y rol.
+// Si hay sesión real de ms-gestion (JWT), se usa ese usuario ya validado por /auth/me/.
 export function authorize(db, roles) {
+  const real = getCachedUser();
+  if (real) {
+    if (real.estado !== 'ACTIVO') throw new ApiError(403, 'Tu cuenta no está activa.');
+    if (roles && !roles.includes(real.rol)) throw new ApiError(403, 'No tienes permisos para esta operación.');
+    return real;
+  }
   const token = getToken();
   const uid = token && db.sessions[token];
   if (!uid) throw new ApiError(401, 'Sesión no válida o expirada.');
