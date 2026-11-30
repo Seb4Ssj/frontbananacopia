@@ -1,10 +1,19 @@
-import { useContext, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CartContext } from '../contexts/CartContext';
+import { ordenesService } from '../services/ordenesService';
+
+const DURACION_ORDEN_SEGUNDOS = 15 * 60;
 
 const Checkout = () => {
   const { carrito, totalCarrito } = useContext(CartContext);
-  const navigate = useNavigate();
+  const [ordenActiva, setOrdenActiva] = useState(null);
+  const [segundosRestantes, setSegundosRestantes] = useState(DURACION_ORDEN_SEGUNDOS);
+  const [creandoOrden, setCreandoOrden] = useState(false);
+  const [cancelandoOrden, setCancelandoOrden] = useState(false);
+  const [errorOrden, setErrorOrden] = useState('');
+  const [mensajeOrden, setMensajeOrden] = useState('');
+  const cierreEnCurso = useRef(false);
 
   // Estado local con ciudad y comuna separados
   const [datosEnvio, setDatosEnvio] = useState({
@@ -23,11 +32,97 @@ const Checkout = () => {
     setDatosEnvio({ ...datosEnvio, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const cerrarOrdenActiva = useCallback(async (ordenId, mensaje) => {
+    if (cierreEnCurso.current) return;
+    cierreEnCurso.current = true;
+    setCancelandoOrden(true);
+    setErrorOrden('');
+    setMensajeOrden('');
+
+    try {
+      await ordenesService.cerrarOrden(ordenId, 'CANCELADA');
+      setOrdenActiva(null);
+      setMensajeOrden(mensaje);
+    } catch (error) {
+      setErrorOrden(error?.message || 'No se pudo cerrar la orden. Inténtalo nuevamente.');
+    } finally {
+      setCancelandoOrden(false);
+      cierreEnCurso.current = false;
+    }
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Redirigimos a la página de resumen en lugar de mostrar un alert
-    navigate('/resumen'); 
+    if (creandoOrden || ordenActiva) return;
+
+    setCreandoOrden(true);
+    setErrorOrden('');
+    setMensajeOrden('');
+
+    try {
+      const data = await ordenesService.iniciarCheckout({
+        items: carrito.map((item) => ({
+          id: item.id,
+          producto_id: item.producto_id ?? item.id,
+          cantidad: item.cantidad,
+          ...(item.precio != null ? { precio: item.precio } : {}),
+        })),
+        datosEnvio,
+      });
+
+      const ordenId = data?.ordenId ?? data?.orden_id ?? data?.id ?? null;
+      if (ordenId === null) {
+        throw new Error('El servidor no devolvió el identificador de la orden.');
+      }
+
+      const expiracion = data?.expiresAt ?? data?.expira_en ?? data?.expires_at ?? null;
+      const expiracionMs = expiracion ? new Date(expiracion).getTime() : Number.NaN;
+      const expiraEn = Number.isFinite(expiracionMs)
+        ? expiracionMs
+        : Date.now() + DURACION_ORDEN_SEGUNDOS * 1000;
+
+      cierreEnCurso.current = false;
+      setOrdenActiva({ ordenId, expiraEn });
+      setSegundosRestantes(Math.max(0, Math.ceil((expiraEn - Date.now()) / 1000)));
+
+      // TODO: Conectar integración de pago con ordenId
+    } catch (error) {
+      setErrorOrden(error?.message || 'No se pudo iniciar el checkout. Inténtalo nuevamente.');
+    } finally {
+      setCreandoOrden(false);
+    }
   };
+
+  useEffect(() => {
+    if (!ordenActiva) return undefined;
+
+    let intervalo;
+    const actualizarTemporizador = () => {
+      const restantes = Math.max(0, Math.ceil((ordenActiva.expiraEn - Date.now()) / 1000));
+      setSegundosRestantes(restantes);
+
+      if (restantes === 0) {
+        if (intervalo) window.clearInterval(intervalo);
+        void cerrarOrdenActiva(
+          ordenActiva.ordenId,
+          'El tiempo de la orden venció. La orden fue cancelada y se liberó la reserva.'
+        );
+        return true;
+      }
+      return false;
+    };
+
+    if (!actualizarTemporizador()) {
+      intervalo = window.setInterval(actualizarTemporizador, 1000);
+    }
+
+    return () => {
+      if (intervalo) window.clearInterval(intervalo);
+    };
+  }, [ordenActiva, cerrarOrdenActiva]);
+
+  const minutosFormateados = String(Math.floor(segundosRestantes / 60)).padStart(2, '0');
+  const segundosFormateados = String(segundosRestantes % 60).padStart(2, '0');
 
   if (carrito.length === 0) {
     return (
@@ -134,8 +229,34 @@ const Checkout = () => {
                 </select>
               </div>
 
-              <button type="submit" className="btn btn-success w-100 btn-lg mt-2">
-                Confirmar y Pagar
+              {mensajeOrden && <div className="alert alert-success mt-3" role="status">{mensajeOrden}</div>}
+              {errorOrden && <div className="alert alert-danger mt-3" role="alert">{errorOrden}</div>}
+
+              {ordenActiva && (
+                <div className="alert alert-warning mt-3" role="status">
+                  <p className="mb-2">
+                    Orden #{ordenActiva.ordenId} activa. Tiempo restante: {minutosFormateados}:{segundosFormateados}
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger"
+                    onClick={() => cerrarOrdenActiva(
+                      ordenActiva.ordenId,
+                      'La orden fue cancelada y se liberó la reserva.'
+                    )}
+                    disabled={cancelandoOrden}
+                  >
+                    {cancelandoOrden ? 'Cancelando orden...' : 'Cancelar orden'}
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="btn btn-success w-100 btn-lg mt-2"
+                disabled={creandoOrden || Boolean(ordenActiva)}
+              >
+                {creandoOrden ? 'Creando orden...' : ordenActiva ? 'Orden activa' : 'Confirmar y Pagar'}
               </button>
             </form>
           </div>
