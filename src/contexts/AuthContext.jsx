@@ -35,6 +35,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (correo, contrasena) => {
     const u = await authService.login(correo, contrasena);
     setUser(u);
+    window.dispatchEvent(new Event('bananascript:login'));
     return u;
   };
 
