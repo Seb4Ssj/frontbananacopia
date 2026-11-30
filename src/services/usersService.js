@@ -49,4 +49,14 @@ export const usersService = {
     const { data } = await gestionApi.post(`/usuarios/${id}/reenviar-activacion/`);
     return data;
   },
+
+  // HU-05 / RF-12: importación masiva de usuarios desde archivo CSV (UTF-8, máx. 1 MB y 200 filas)
+  async importarCsv(archivo) {
+    const formData = new FormData();
+    formData.append('archivo', archivo);
+    const { data } = await gestionApi.post('/admin/usuarios/importar-csv/', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
+  },
 };
