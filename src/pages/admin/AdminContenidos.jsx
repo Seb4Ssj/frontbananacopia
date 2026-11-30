@@ -1,8 +1,16 @@
 import { useContext, useState } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import { ContentContext } from '../../contexts/ContentContext';
+import { ThemeContext } from '../../contexts/ThemeContext';
 import { contenidoService } from '../../services/contenidoService';
 import FormField from '../../components/FormField';
+
+const TEMAS = [
+  ['claro', 'Tema Claro'],
+  ['oscuro', 'Tema Oscuro'],
+  ['azul', 'Tema Azul'],
+  ['verde', 'Tema Verde'],
+];
 
 // Campos editables por sección. Las validaciones reales están en contenidoService.
 const SECCIONES = {
@@ -71,13 +79,62 @@ const FormSeccion = ({ clave, inicial, onGuardado }) => {
 };
 
 const AdminContenidos = () => {
+  const { refrescar } = useContext(AuthContext);
   const { contenido, recargar } = useContext(ContentContext);
+  const { temaBase, cambiarTemaAdmin } = useContext(ThemeContext);
   const [tab, setTab] = useState('inicio');
+  const [temaMsg, setTemaMsg] = useState(null);
+  const [guardandoTema, setGuardandoTema] = useState(false);
+
+  const onCambiarTema = async (e) => {
+    const nuevo = e.target.value;
+    setTemaMsg(null);
+    setGuardandoTema(true);
+    try {
+      await cambiarTemaAdmin(nuevo);
+      setTemaMsg({ tipo: 'success', texto: 'Tema visual actualizado para todo el sitio.' });
+    } catch (err) {
+      setTemaMsg({ tipo: 'danger', texto: err.message });
+      if ([401, 403].includes(err.status)) refrescar();
+    } finally {
+      setGuardandoTema(false);
+    }
+  };
+
   if (!contenido) return <div className="spinner-border" role="status" />;
 
   return (
     <div>
-      <h2 className="h4 mb-3">Contenidos</h2>
+      <h2 className="h4 mb-3">Contenidos y Tema Visual</h2>
+
+      <div className="card shadow-sm border-0 mb-4">
+        <div className="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h3 className="h6 mb-1">Tema visual activo</h3>
+            <p className="text-muted small mb-0">Se aplica globalmente a todos los visitantes del sitio.</p>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <select
+              className="form-select form-select-sm"
+              style={{ width: '180px' }}
+              aria-label="Tema visual activo"
+              value={temaBase}
+              disabled={guardandoTema}
+              onChange={onCambiarTema}
+            >
+              {TEMAS.map(([valor, etiqueta]) => (
+                <option key={valor} value={valor}>{etiqueta}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        {temaMsg && (
+          <div className={`alert alert-${temaMsg.tipo} mx-3 mb-3 py-2 small`} role={temaMsg.tipo === 'danger' ? 'alert' : 'status'}>
+            {temaMsg.texto}
+          </div>
+        )}
+      </div>
+
       <p className="text-muted small">Los cambios se publican al guardar y se ven de inmediato en el sitio. Los datos inválidos no reemplazan lo existente.</p>
       <ul className="nav nav-tabs mb-3">
         {Object.entries(SECCIONES).map(([k, s]) => (
